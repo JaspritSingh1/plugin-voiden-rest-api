@@ -1,5 +1,18 @@
 [
   {
+    "version": "v1.4.19",
+    "date": "14/12/2026",
+    "title": "Cookie Jar Option and Runner Parity",
+    "changes": {
+      "Added": [
+        "cookie_jar in the request options autocomplete"
+      ],
+      "Fixed": [
+        "voiden-runner sends cookies, request options and local header overrides the same way as the app"
+      ]
+    }
+  },
+  {
     "version": "v1.4.18",
     "date": "23/11/2026",
     "title": "TLS Details and Client Certificate Options",
