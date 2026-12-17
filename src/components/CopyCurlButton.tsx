@@ -37,7 +37,7 @@ export const CopyCurlButton: React.FC<CopyCurlButtonProps> = ({ tab, context }) 
             return [];
         }
     };
-    const handleCopyCurl = async () => {
+    const handleCopyCurl = async (withSecrets: boolean) => {
         try {
             const jsonContent = await readActiveEditorJSON();
 
@@ -67,8 +67,10 @@ export const CopyCurlButton: React.FC<CopyCurlButtonProps> = ({ tab, context }) 
                 (context.ui as any)?.showToast?.(warning, 'warning');
             }
 
-            // Resolve {{VAR}} and {{process.xxx}} placeholders
-            const curlCommand = await (window as any).electron?.env?.replaceVariables(rawCurlCommand) ?? rawCurlCommand;
+            // {{variables}} stay unresolved unless asked for: a copied command is often pasted into chat.
+            const curlCommand = withSecrets
+                ? await (window as any).electron?.env?.replaceVariables(rawCurlCommand) ?? rawCurlCommand
+                : rawCurlCommand;
 
             // Copy to clipboard
             if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -95,9 +97,9 @@ export const CopyCurlButton: React.FC<CopyCurlButtonProps> = ({ tab, context }) 
 
     return (
         <button
-            onClick={handleCopyCurl}
+            onClick={(e) => handleCopyCurl(e.altKey)}
             className="w-full flex items-center gap-1 px-2 py-1 rounded hover:bg-button-primary text-text transition-colors"
-            title="Copy as cURL"
+            title="Copy as cURL (Option/Alt-click to include secrets)"
         >
             {copied ? (
                 <>

@@ -39,7 +39,7 @@ export const createMethodNode = (useSendRestRequest: any, context?: any) => {
       return <NodeViewWrapper></NodeViewWrapper>;
     }
 
-    const handleCopyCurl = async () => {
+    const handleCopyCurl = async (withSecrets: boolean) => {
       try {
         // Find which section this method node is in
         const pos = typeof getPos === 'function' ? getPos() : 0;
@@ -63,8 +63,11 @@ export const createMethodNode = (useSendRestRequest: any, context?: any) => {
         }
 
         if (curlCommand) {
-          const resolved = await (window as any).electron?.env?.replaceVariables(curlCommand) ?? curlCommand;
-          await navigator.clipboard.writeText(resolved);
+          // {{variables}} stay unresolved unless asked for: a copied command is often pasted into chat.
+          const text = withSecrets
+            ? await (window as any).electron?.env?.replaceVariables(curlCommand) ?? curlCommand
+            : curlCommand;
+          await navigator.clipboard.writeText(text);
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         }
@@ -83,8 +86,8 @@ export const createMethodNode = (useSendRestRequest: any, context?: any) => {
           />
           <button
             className="flex items-center justify-center w-7 h-7 rounded-md border hover:bg-hover text-comment hover:text-text transition-colors"
-            onClick={handleCopyCurl}
-            title="Copy as cURL"
+            onClick={(e) => handleCopyCurl(e.altKey)}
+            title="Copy as cURL (Option/Alt-click to include secrets)"
             style={{ borderColor: 'var(--ui-line)', cursor: 'pointer', userSelect: 'none' }}
           >
             {copied ? <Check size={12} className="text-status-success" /> : <Copy size={12} />}
